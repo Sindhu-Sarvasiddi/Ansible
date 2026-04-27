@@ -1,0 +1,18 @@
+---
+- name: enforce s3 bucket versioning on aws
+  hosts: localhost
+  gather_facts: false
+
+  tasks:
+    - name: List all the s3 buckets in aws account
+      amazon.aws.s3_bucket_info:
+      register: result
+
+    - debug:
+        var: result
+
+    - name: enable versioning on the s3 bucket
+      amazon.aws.s3_bucket:
+        name: "{{ item.name }}"
+        versioning: yes
+      loop: "{{ result.buckets }}"
